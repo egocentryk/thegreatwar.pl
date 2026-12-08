@@ -27,7 +27,10 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title: pageTitle, description: pageDescription, image, lang = 'pl', alternates = {}, jsonLd, article, noindex = false } = Astro.props;
+const { title: pageTitle, description: pageDescription, image, lang = 'pl', alternates = {}, jsonLd, article } = Astro.props;
+// The English edition is out of search engines for now (since 2026-12-08).
+// To re-enable it, delete `|| lang === 'en'`; the sitemap follows by itself.
+const noindex = Astro.props.noindex || lang === 'en';
 // One @graph; "<" escaped so text can never close the script tag.
 const jsonLdText = jsonLd?.length
   ? JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLd }).replace(/</g, '\\u003c')

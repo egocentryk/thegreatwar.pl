@@ -3077,6 +3077,22 @@ page counts, sample matches, JS-escape check, `--merge`).
   `bulgarzy-zajmuja-vranje` is dated 15 X. `bulgarzy-zajmuja-nisz`: 5 XI,
   Serbian sources 6 XI (the Nisz page gives both).
 
+## 59. English edition out of search engines for now (2026-12-08)
+
+- Owner: noindex all of `/en/` and take it out of the sitemap, so that Google
+  judges the Polish core; the pages stay live for readers.
+- `BaseHead.astro`: every `lang="en"` page is `noindex, follow`.
+- `astro.config.mjs`: the sitemap already skips noindex pages; now it also
+  leaves out the hreflang links of a page whose alternate is noindex (else
+  the Polish entries would still list the English URLs).
+- `robots.txt` must keep allowing `/en/`: Google has to crawl a page to see
+  its noindex.
+- hreflang (self, other language, `x-default` = Polish) and `<html lang>`
+  were already in place and stay in the `<head>`: the language redirect
+  reads them. One gap fixed: `/szukaj` did not point to `/en/search`.
+- **To re-enable English:** delete `|| lang === 'en'` in `BaseHead.astro`.
+  The sitemap entries and their hreflang links come back by themselves.
+
 ## Roadmap (checklist)
 
 The full improvement plan, agreed with the owner on 2026-10-26. A checked
@@ -3117,6 +3133,7 @@ finished, tick it here and add its section above.
 
   Add a `published` front-matter field first.
 - [x] hreflang alternates in the sitemap (§2b)
+- [ ] Re-enable the English edition in search engines (noindex since 2026-12-08, §59; owner decides when)
 - [x] The SEO work of thesecondwar.pl (`seo.md` §1–7): year and month page
   titles, descriptions and `<h1>`, Open Graph article tags, shorter titles,
   list-page JSON-LD with `about` / `mentions`, list-page descriptions, and

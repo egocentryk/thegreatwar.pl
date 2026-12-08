@@ -22,13 +22,16 @@ function builtHtml(url) {
     return undefined;
   }
 }
+/** @param {string} url */
+const isNoindex = (url) => !!builtHtml(url)?.includes('<meta name="robots" content="noindex');
 /** @param {import('@astrojs/sitemap').SitemapItem} item */
 function withHreflang(item) {
   const html = builtHtml(item.url);
   if (!html) return item;
   const links = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)]
     .map(([, lang, url]) => ({ lang, url }));
-  return links.length ? { ...item, links } : item;
+  // A noindex alternate (the English edition, for now) stays out of the sitemap.
+  return links.length && !links.some((l) => isNoindex(l.url)) ? { ...item, links } : item;
 }
 
 export default defineConfig({
@@ -38,12 +41,12 @@ export default defineConfig({
   // vercel.json redirects "/path/" to "/path" in production.
   trailingSlash: 'never',
 
-  // Pages marked noindex (BaseLayout `noindex`: search results, small tag
-  // pages) stay out of the sitemap too; read from the built HTML.
+  // Pages marked noindex (BaseHead `noindex`: the English edition, search
+  // results, small tag pages) stay out of the sitemap too; read from the built HTML.
   integrations: [
     sitemap({
       serialize: withHreflang,
-      filter: (page) => !builtHtml(page)?.includes('<meta name="robots" content="noindex'),
+      filter: (page) => !isNoindex(page),
     }),
   ],
 
